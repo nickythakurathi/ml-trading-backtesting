@@ -1,0 +1,18 @@
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.parquet
+*.pkl
+*.feather
+*.zip
+*.7z
+*.dta
+*.sav
+data/
+raw/
+.env
+^x
+nano requirements.txt
+
+.Rhistory
