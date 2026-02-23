@@ -20,13 +20,18 @@ The objective is to assess both statistical predictability and economic viabilit
 
 ---
 
-## Objectives
+## Why This Project Matters
 
-- Evaluate out-of-sample stock return predictability using machine learning
-- Compare accounting, market, and combined feature sets
-- Measure the impact of turnover and transaction costs
-- Perform robustness checks using cost sensitivity analysis
-- Generate reproducible empirical results
+This project demonstrates end-to-end quantitative research and implementation skills:
+
+- Financial data handling and validation  
+- Machine learning model development  
+- Walk-forward backtesting without look-ahead bias  
+- Transaction cost modeling  
+- Performance evaluation and risk analysis  
+- Reproducible workflow  
+
+This reflects industry-standard practices in quantitative finance.
 
 ---
 
@@ -34,24 +39,24 @@ The objective is to assess both statistical predictability and economic viabilit
 
 Week5-ML-Trading-Backtest/
 
-- notebooks/        (Jupyter notebook and HTML report)  
-- outputs/          (Generated CSV results)  
-- figures/          (Generated plots)  
-- src/              (Supporting code)  
-- requirements.txt  (Python dependencies)  
+- notebooks/        Jupyter notebook  
+- outputs/          Generated CSV results  
+- figures/          Generated plots  
+- src/              Backtesting modules  
+- requirements.txt  Python dependencies  
 - README.md
 
 ---
 
 ## Data Description
 
-The analysis uses quarterly U.S. equity data with firm-level fundamentals and market variables.
+The analysis uses quarterly U.S. equity data.
 
 Key columns:
 
-- permno     — unique firm identifier  
+- permno     — firm identifier  
 - qdate      — quarter-end date  
-- ret_q_next — next-quarter stock return (target)  
+- ret_q_next — next-quarter return  
 
 Raw CRSP/Compustat data are excluded due to licensing restrictions.
 
@@ -59,31 +64,29 @@ Raw CRSP/Compustat data are excluded due to licensing restrictions.
 
 ## Feature Sets
 
-### Model A — Accounting Variables
+### Model A — Accounting
 
 roe, roa, npm, gpm, GProf  
 de_ratio, debt_capital, cash_debt  
 at_turn, inv_turn, invt_act, rect_act  
 divyield  
 
-### Model M — Market Variables
+### Model M — Market
 
 VOL, SHROUT, ret_q, sprtrn, DLRET  
 
-### Model B — Combined Variables
+### Model B — Combined
 
-Model A + Model M predictors.
+Model A + Model M variables
 
 ---
 
 ## Modeling Pipeline
 
-All datasets are evaluated using the same baseline pipeline:
+All datasets use:
 
 - StandardScaler  
 - Ridge Regression (alpha = 10)
-
-Using a consistent model ensures fair comparison across feature sets.
 
 ---
 
@@ -91,111 +94,76 @@ Using a consistent model ensures fair comparison across feature sets.
 
 ### Walk-Forward Evaluation
 
-The backtest follows an expanding-window design.
-
 For each quarter:
 
-1. Train on all previous data  
-2. Predict current-quarter returns  
+1. Train on past data  
+2. Predict returns  
 3. Form portfolios  
-4. Record performance  
+4. Measure performance  
 
-This prevents look-ahead bias.
+Prevents look-ahead bias.
 
 ### Portfolio Construction
 
-Each quarter:
+- Long: top 10% predictions  
+- Short: bottom 10% predictions  
+- Equal weight  
 
-- Long: top 10% predicted returns  
-- Short: bottom 10% predicted returns  
-- Equal weights  
-
-The portfolio is dollar-neutral.
+Dollar-neutral portfolio.
 
 ### Turnover
 
-Turnover is computed as:
-
 0.5 × sum(|w_t − w_{t−1}|)
-
-This measures trading intensity.
 
 ---
 
-## Transaction Cost Modeling
+## Transaction Costs
 
-Transaction costs are modeled as basis points per unit of turnover.
-
-Evaluated levels:
+Evaluated at:
 
 - 0 bps  
 - 10 bps  
 - 25 bps  
 - 50 bps  
 
-Net Return = Gross Return − (Cost × Turnover)
+Net Return = Gross − Cost × Turnover
 
 ---
 
 ## Performance Metrics
 
-Reported metrics:
-
 - Cumulative return  
-- Maximum drawdown  
-- Average turnover  
-- Mean return  
-- Volatility  
+- Max drawdown  
+- Turnover  
 - Sharpe ratio  
-- Sample coverage  
-
-These provide statistical and economic evaluation.
+- Volatility  
 
 ---
 
 ## Results Summary
 
-Main findings:
-
-- Model B (Combined) performs best overall
-- Model A is stable but moderate
-- Model M shows very high turnover
-- Market-only strategies degrade after costs
-- Combining features improves robustness
-
-At 10 bps cost, Model B achieves the highest Sharpe ratio and cumulative return.
-
-Results align with prior research showing weak short-horizon predictability.
+- Combined model performs best  
+- Accounting model is stable  
+- Market model has high turnover  
+- Costs reduce weak signals  
+- Combined features improve robustness  
 
 ---
 
-## Output Files
+## Outputs
 
-Generated outputs include:
+Generated files:
 
-Per dataset:
+- Backtest CSVs  
+- Cost summary CSVs  
+- Comparison CSV  
+- Plots  
 
-- *_ml_longshort_backtest_quarterly.csv  
-- *_ml_cost_sensitivity_summary.csv  
-
-Combined:
-
-- ALL_models_cost_sensitivity_comparison.csv  
-
-Figures:
-
-- Equity curves  
-- Sharpe comparison  
-- Cumulative return comparison  
-- Cost sensitivity plots  
-
-Files are saved to the directory specified in the script.
+Saved to output directory.
 
 ---
 
 ## Installation
-
-Install dependencies:
 
 pip install pandas numpy matplotlib scikit-learn
 
@@ -207,44 +175,28 @@ pip install -r requirements.txt
 
 ## Usage
 
-1. Check dataset paths in the script
-2. Run the main script:
-
 python your_script_name.py
 
 or run the notebook.
-
-3. Results and figures are generated automatically.
 
 ---
 
 ## Interpretation
 
-Statistical predictability does not guarantee economic profitability.
+Statistical predictability does not guarantee profitability.
 
-High turnover makes strategies vulnerable to transaction costs.
-
-Realistic backtesting is essential in quantitative finance research.
+Turnover and costs dominate performance.
 
 ---
 
-## Limitations and Future Work
+## Limitations
 
-Limitations:
-
-- Single baseline ML model
-- Simplified cost model
-- No market impact modeling
-
-Future work:
-
-- Nonlinear models
-- Alternative weighting schemes
-- Dynamic cost modeling
-- Risk optimization
+- Single ML model  
+- Simplified costs  
+- No market impact  
 
 ---
 
 ## License
 
-For academic and educational use only.
+Academic and educational use only.
